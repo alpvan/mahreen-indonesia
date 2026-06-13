@@ -1,18 +1,16 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Navbar from './Navbar';
-import HeroSection from './HeroSection';
-import AboutSection from './AboutSection';
-import TextReveal from './TextReveal';
-import CtaSection from './CtaSection';
 import MagicCursor from './MagicCursor';
 import BackgroundParticles from './BackgroundParticles';
-
-gsap.registerPlugin(ScrollTrigger);
+import Sidebar from './Sidebar';
+import ChapterCard from './ChapterCard';
+import Quiz from './Quiz';
+import { chapters } from '../data/moduleData';
 
 const MainPage = () => {
   const containerRef = useRef(null);
+  const [activeChapter, setActiveChapter] = useState(chapters[0].id);
+  const [showQuiz, setShowQuiz] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -22,20 +20,30 @@ const MainPage = () => {
     );
   }, []);
 
+  const currentChapter = chapters.find(c => c.id === activeChapter);
+
   return (
     <div
       ref={containerRef}
-      className="relative w-full min-h-screen bg-black text-white selection:bg-white selection:text-black"
+      className="relative w-full min-h-screen bg-black text-white selection:bg-white selection:text-black flex"
     >
       <MagicCursor />
       <BackgroundParticles />
-      <Navbar />
-      <div className="relative z-10 w-full">
-        <section id="hero"><HeroSection /></section>
-        <TextReveal />
-        <section id="about"><AboutSection /></section>
-        <section id="cta"><CtaSection /></section>
-      </div>
+      
+      <Sidebar 
+        activeChapter={activeChapter} 
+        setActiveChapter={setActiveChapter} 
+        showQuiz={showQuiz} 
+        setShowQuiz={setShowQuiz} 
+      />
+      
+      <main className="ml-80 flex-1 relative z-10 p-8 min-h-screen overflow-x-hidden">
+        {showQuiz ? (
+          <Quiz />
+        ) : (
+          <ChapterCard chapter={currentChapter} />
+        )}
+      </main>
     </div>
   );
 };
